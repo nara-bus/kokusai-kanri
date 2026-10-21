@@ -851,21 +851,6 @@ async function doExport(){
   const json=JSON.stringify(data,null,2);
   const fname=_makeExportFilename();
   closeSaveModal();
-  if(window.showSaveFilePicker){
-    try{
-      const fh=await window.showSaveFilePicker({
-        suggestedName:fname,
-        types:[{description:'JSONファイル',accept:{'application/json':['.json']}}]
-      });
-      const writable=await fh.createWritable();
-      await writable.write(json);
-      await writable.close();
-      showToast('✓ データを保存しました');
-      return;
-    }catch(e){
-      if(e.name==='AbortError')return;
-    }
-  }
   const blob=new Blob([json],{type:'application/json'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
