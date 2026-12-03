@@ -200,6 +200,17 @@ textarea{resize:vertical;min-height:52px}
 .status-locked{background:rgba(178,58,72,.15);color:#8f2d3a}
 .status-matured{background:rgba(92,112,137,.15);color:var(--text-sub)}
 .status-active{background:rgba(30,58,95,.12);color:var(--primary)}
+.face-disp{background:rgba(255,252,245,.9);border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;text-align:right}
+.face-disp .m{font-size:38px;font-weight:700;color:var(--primary);min-height:48px}
+.face-disp .s{font-size:12px;color:var(--text-sub);min-height:16px}
+.face-disp.face-in{padding:10px 12px;border-radius:10px;text-align:left}
+.face-disp.face-in .m{font-size:15px;font-weight:400;color:var(--text);min-height:0}
+.face-disp.face-in .s{display:none}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px}
+.kp button{padding:13px 0;font-size:19px;font-weight:700;border:1.5px solid var(--border);border-radius:10px;background:rgba(255,252,245,.9);color:var(--primary);font-family:inherit;cursor:pointer;touch-action:manipulation;box-shadow:0 2px 0 rgba(140,110,10,.25)}
+.kp button:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(140,110,10,.25)}
+.kp button.u{background:linear-gradient(135deg,#3a5f8a 0%,#1e3a5f 100%);color:#eaf1fa;border-color:transparent;font-size:16px;grid-row:span 2}
+.kp button.c{color:#8f2d3a}
 .bond-amount{font-size:22px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;margin-bottom:4px}
 .bond-meta{font-size:12.5px;color:var(--text-sub);line-height:1.7}
 
@@ -452,15 +463,8 @@ tr:nth-child(even) td{background:var(--row-even)}
       </div>
       <div class="form-full">
         <label id="bond-face-label">額面金額（円）</label>
-        <input type="number" id="bond-face" min="10000" step="10000" placeholder="例: 500000">
-        <div class="chip-row">
-          <button type="button" class="chip" onclick="setFace(100000)">10万</button>
-          <button type="button" class="chip" onclick="setFace(300000)">30万</button>
-          <button type="button" class="chip" onclick="setFace(500000)">50万</button>
-          <button type="button" class="chip" onclick="setFace(1000000)">100万</button>
-          <button type="button" class="chip" onclick="setFace(3000000)">300万</button>
-          <button type="button" class="chip" onclick="setFace(5000000)">500万</button>
-        </div>
+        <input type="hidden" id="bond-face">
+        <div class="face-disp face-in" style="cursor:pointer" onclick="openKp()"><div class="m" id="face-disp-main">―</div><div class="s" id="face-disp-sub">タップして金額を入力</div></div>
         <div class="field-hint" id="bond-face-hint">1万円単位</div>
       </div>
       <div class="form-full">
@@ -502,7 +506,12 @@ tr:nth-child(even) td{background:var(--row-even)}
       </div>
       <div class="form-full td-only" style="display:none">
         <label>自動継続</label>
-        <select id="td-auto"><option value="0">なし</option><option value="1">あり</option></select>
+        <select id="td-auto" onchange="updateTdPay()"><option value="0">なし</option><option value="1">あり</option></select>
+      </div>
+      <div class="form-full" id="td-renew-box" style="display:none">
+        <label>継続後の金利（年率 %）</label>
+        <input type="number" id="td-renew-rate" min="0" step="0.001" placeholder="例: 0.30">
+        <div class="field-hint">満期後に継続される金利（わかる範囲でOK。記録のみで利息計算には使いません）</div>
       </div>
       <div class="form-full">
         <label>メモ（任意）</label>
@@ -514,6 +523,27 @@ tr:nth-child(even) td{background:var(--row-even)}
       <button class="modal-btn-save" onclick="saveBond()">保存する</button>
     </div>
     <button class="modal-btn-delete btn-block" id="bond-delete-btn" style="display:none;margin-top:8px" onclick="deleteBondConfirm()">削除</button>
+  </div>
+</div>
+
+<!-- 金額入力（テンキー）モーダル -->
+<div id="kp-modal" class="modal-overlay" style="z-index:700">
+  <div class="modal-sheet">
+    <div class="modal-sheet-header">
+      <div class="modal-sheet-title">💴 金額を入力</div>
+      <button class="modal-sheet-close" onclick="closeKp()">×</button>
+    </div>
+    <div class="face-disp"><div class="m" id="kp-disp-main">―</div><div class="s" id="kp-disp-sub"></div></div>
+    <div class="kp">
+      <button type="button" onclick="kpDigit('7')">7</button><button type="button" onclick="kpDigit('8')">8</button><button type="button" onclick="kpDigit('9')">9</button><button type="button" class="u" onclick="kpUnit(10000)">万円</button>
+      <button type="button" onclick="kpDigit('4')">4</button><button type="button" onclick="kpDigit('5')">5</button><button type="button" onclick="kpDigit('6')">6</button>
+      <button type="button" onclick="kpDigit('1')">1</button><button type="button" onclick="kpDigit('2')">2</button><button type="button" onclick="kpDigit('3')">3</button><button type="button" onclick="kpBack()">⌫</button>
+      <button type="button" onclick="kpDigit('0')">0</button><button type="button" onclick="kpDigit('00')">00</button><button type="button" onclick="kpDigit('000')">000</button><button type="button" class="c" onclick="kpClear()">C</button>
+    </div>
+    <div class="btn-row" style="grid-template-columns:1fr 1fr;display:grid;margin-top:12px">
+      <button class="modal-btn-cancel" onclick="closeKp()">キャンセル</button>
+      <button class="modal-btn-save" onclick="commitKp()">決定</button>
+    </div>
   </div>
 </div>
 
@@ -745,7 +775,7 @@ function renderList(){
         <div>金利 ${b.rate}%（税引後 <b style="color:var(--accent)">${Number((b.rate*(1-0.20315)).toFixed(3))}%</b>）／ ${payLbl}</div>
         <div>満期までの手取り利息 <b style="color:var(--accent);font-size:15px">${fmt(nt)}</b>（税引前 ${fmt(gt)}）</div>
         <div>${nextLine}</div>
-        ${b.autoRenew?'<div>自動継続: あり</div>':''}
+        ${b.autoRenew?`<div>自動継続: あり${b.renewRate!=null?` ／ 継続後金利 ${b.renewRate}%（税引後 ${Number((b.renewRate*(1-0.20315)).toFixed(3))}%）`:''}</div>`:''}
       </div>
     </div>`;
     }
@@ -806,6 +836,8 @@ function setBondType(t){
 function updateTdPay(){
   const on=selectedType==='td'&&document.getElementById('td-pay').value==='-1';
   document.getElementById('td-comp-box').style.display=on?'':'none';
+  const ar=selectedType==='td'&&document.getElementById('td-auto').value==='1';
+  document.getElementById('td-renew-box').style.display=ar?'':'none';
 }
 function tdTermChange(){
   const m=Number(document.getElementById('td-term').value);
@@ -820,8 +852,42 @@ function resetTdFields(){
   document.getElementById('td-branch').value='';
   document.getElementById('td-product').value='';
   document.getElementById('td-auto').value='0';
+  document.getElementById('td-renew-rate').value='';
 }
-function setFace(v){document.getElementById('bond-face').value=v;}
+let kpTotal=0,kpBuf=0;
+function faceShow(){
+  const v=Number(document.getElementById('bond-face').value)||0;
+  const mEl=document.getElementById('face-disp-main');
+  mEl.textContent=v?fmt(v):'タップして金額を入力';
+  mEl.style.color=v?'':'var(--text-sub)';
+}
+function setFace(v){document.getElementById('bond-face').value=Number(v)||'';faceShow();}
+function kpRender(){
+  const v=kpTotal+kpBuf;
+  document.getElementById('kp-disp-main').textContent=v?fmt(v):'―';
+  document.getElementById('kp-disp-sub').textContent=kpBuf?'入力中の数字: '+kpBuf.toLocaleString('ja-JP'):'';
+}
+function openKp(){
+  kpTotal=Number(document.getElementById('bond-face').value)||0;kpBuf=0;kpRender();
+  document.getElementById('kp-modal').classList.add('open');
+}
+function closeKp(){document.getElementById('kp-modal').classList.remove('open');}
+function commitKp(){setFace(kpTotal+kpBuf);closeKp();}
+function kpDigit(d){
+  const nb=Number(String(kpBuf||'')+d);
+  if(nb>999999999999)return;
+  kpBuf=nb;kpRender();
+}
+function kpUnit(u){
+  if(kpBuf>0){kpTotal+=kpBuf*u;kpBuf=0;}
+  kpRender();
+}
+function kpBack(){
+  if(kpBuf>0)kpBuf=Math.floor(kpBuf/10);
+  else kpTotal=0;
+  kpRender();
+}
+function kpClear(){kpTotal=0;kpBuf=0;kpRender();}
 function updateBrokerList(){
   const brokers=[...new Set(bonds.map(b=>b.broker).filter(Boolean))];
   document.getElementById('broker-list').innerHTML=brokers.map(b=>`<option value="${esc(b)}">`).join('');
@@ -832,7 +898,7 @@ function openAddModal(){
   document.getElementById('bond-modal-title').textContent='🏦 国債・定期預金を追加';
   setBondType('v10');
   document.getElementById('bond-date').value=toDateStr(todayJST());
-  document.getElementById('bond-face').value='';
+  setFace('');
   document.getElementById('bond-rate').value='';
   document.getElementById('bond-broker').value='';
   document.getElementById('bond-memo').value='';
@@ -849,7 +915,7 @@ function openEditModal(id){
   document.getElementById('bond-modal-title').textContent='🏦 編集';
   setBondType(b.type);
   document.getElementById('bond-date').value=b.purchaseDate;
-  document.getElementById('bond-face').value=b.faceValue;
+  setFace(b.faceValue);
   document.getElementById('bond-rate').value=b.rate;
   document.getElementById('bond-broker').value=b.broker||'';
   document.getElementById('bond-memo').value=b.memo||'';
@@ -863,6 +929,7 @@ function openEditModal(id){
     document.getElementById('td-branch').value=b.branch||'';
     document.getElementById('td-product').value=b.product||'';
     document.getElementById('td-auto').value=b.autoRenew?'1':'0';
+    document.getElementById('td-renew-rate').value=b.renewRate!=null?b.renewRate:'';
   }
   document.getElementById('bond-delete-btn').style.display='block';
   document.getElementById('bond-modal').classList.add('open');
@@ -885,6 +952,8 @@ function saveBond(){
     extra={maturityDate:mat,termMonths:document.getElementById('td-term').value,payMonths:Number(document.getElementById('td-pay').value),compMonths:Number(document.getElementById('td-comp').value),
       branch:document.getElementById('td-branch').value.trim(),product:document.getElementById('td-product').value.trim(),
       autoRenew:document.getElementById('td-auto').value==='1'};
+    const rr=document.getElementById('td-renew-rate').value;
+    extra.renewRate=(extra.autoRenew&&rr!=='')?Number(rr):null;
   }
   if(editingId){
     const b=bonds.find(x=>x.id===editingId);
