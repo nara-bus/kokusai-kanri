@@ -476,15 +476,15 @@ tr:nth-child(even) td{background:var(--row-even)}
         <label>利息の受取方法</label>
         <select id="td-pay" onchange="updateTdPay()">
           <option value="0">満期一括</option>
-          <option value="-1">福利型（満期時に元利合計）</option>
+          <option value="-1">複利型（満期時に元利合計）</option>
           <option value="3">3ヶ月ごと</option>
           <option value="6">半年ごと</option>
           <option value="12">年1回</option>
         </select>
-        <div class="field-hint">満期一括・分割は単利、福利型は複利で概算します（参考値）</div>
+        <div class="field-hint">満期一括・分割は単利、複利型は複利で概算します（参考値）</div>
       </div>
       <div class="form-full" id="td-comp-box" style="display:none">
-        <label>福利の組み入れ周期</label>
+        <label>複利の組み入れ周期</label>
         <select id="td-comp">
           <option value="3">3ヶ月ごと</option>
           <option value="6">半年ごと</option>
@@ -761,7 +761,7 @@ function renderList(){
     if(b.type==='td'){
       const gt=info.amounts.reduce((x,y)=>x+y,0);
       const nt=info.amounts.reduce((x,y)=>x+netOf(y),0);
-      const payLbl=Number(b.payMonths)<0?'福利型（'+({3:'3ヶ月',6:'半年',12:'1年'}[Number(b.compMonths)||6])+'ごと組入）':{0:'満期一括',3:'3ヶ月ごと',6:'半年ごと',12:'年1回'}[Number(b.payMonths)||0];
+      const payLbl=Number(b.payMonths)<0?'複利型（'+({3:'3ヶ月',6:'半年',12:'1年'}[Number(b.compMonths)||6])+'ごと組入）':{0:'満期一括',3:'3ヶ月ごと',6:'半年ごと',12:'年1回'}[Number(b.payMonths)||0];
       const bank=[b.broker,b.branch].filter(Boolean).map(esc).join(' ');
       return `<div class="bond-card" onclick="openEditModal('${b.id}')">
       <div class="bond-card-top">
@@ -1027,7 +1027,7 @@ function renderYearly(){
     pel.innerHTML='<div class="sched-list">'+paymentEvents.map(ev=>{
       const t=TYPES[ev.bond.type];
       return `<div class="sched-item"><div class="d">${fmtDate(ev.date)}<br><span class="type-badge" style="background:${t.color};margin-top:3px;display:inline-block">${t.label}</span></div><div class="a" style="text-align:right">${fmt(ev.net)}<div style="font-size:11px;font-weight:400;color:var(--text-sub)">税引前 ${fmt(ev.gross)}</div></div></div>`;
-    }).join('')+'</div><div class="note-sm">※金額は税引後の手取り概算です（20.315%の源泉分離課税を差し引き済み）。変動10年は半年ごとの利率見直しにより実際の金額は変わります。定期預金は金利・日数(365日)からの概算です（福利型は複利、他は単利）。</div>';
+    }).join('')+'</div><div class="note-sm">※金額は税引後の手取り概算です（20.315%の源泉分離課税を差し引き済み）。変動10年は半年ごとの利率見直しにより実際の金額は変わります。定期預金は金利・日数(365日)からの概算です（複利型は複利、他は単利）。</div>';
   }
 
   const matured=bonds.filter(b=>computeBondInfo(b).maturity.getFullYear()===selectedYear)
