@@ -63,6 +63,12 @@ body{
   #print-head{display:block!important;font-size:16px;font-weight:700;margin-bottom:8px;color:#000}
   .card,.bond-card{box-shadow:none!important;break-inside:avoid;page-break-inside:avoid}
   #bond-list{grid-template-columns:1fr 1fr!important;gap:8px!important}
+  :root{--card-border:1.5px solid #6b7f99;--border:#6b7f99}
+  .card-header{border-bottom:1.5px solid #6b7f99!important}
+  .summary-row{border-bottom-color:#6b7f99!important}
+  #summary-body{display:grid!important;grid-template-columns:1fr 1fr;column-gap:16px;align-items:center}
+  #summary-body .summary-total{grid-column:1;grid-row:1 / span 4;padding:0}
+  #summary-body .summary-row{grid-column:2}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 /* ── TAB BAR ── */
