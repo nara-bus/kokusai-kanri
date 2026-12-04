@@ -53,6 +53,18 @@ body{
 .hbtn:active{box-shadow:0 1px 0 rgba(0,0,0,.1);transform:translateY(1px);background:#1e3a5f}
 .hbtn svg{width:16px;height:16px}
 
+@media print{
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  body{background-image:none!important}
+  #app-header,#pwa-install-bar,#tab-bar,#filter-row,.filter-row,.modal-overlay,#toast{display:none!important}
+  #main{position:static!important;overflow:visible!important;height:auto!important;padding:0!important;margin:0!important}
+  .tab-content{display:none!important}
+  #tab-list{display:block!important;padding:0!important}
+  #print-head{display:block!important;font-size:16px;font-weight:700;margin-bottom:8px;color:#000}
+  .card,.bond-card{box-shadow:none!important;break-inside:avoid;page-break-inside:avoid}
+  #bond-list{grid-template-columns:1fr 1fr!important;gap:8px!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 /* ── TAB BAR ── */
 #tab-bar{
   position:fixed;bottom:0;left:0;right:0;z-index:100;height:var(--tab-h);
@@ -337,6 +349,10 @@ tr:nth-child(even) td{background:var(--row-even)}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
       読込
     </button>
+    <button class="hbtn" onclick="printList()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      印刷
+    </button>
   </div>
 </div>
 
@@ -350,6 +366,7 @@ tr:nth-child(even) td{background:var(--row-even)}
 
   <!-- TAB: 一覧 -->
   <div id="tab-list" class="tab-content active">
+    <div id="print-head" style="display:none"></div>
     <div class="card">
       <div class="card-header">📊 保有サマリー</div>
       <div class="card-body" id="summary-body"></div>
@@ -734,11 +751,17 @@ function renderFilterRow(){
   ).join('');
 }
 function setFilter(f){currentFilter=f;renderList();}
+function printList(){
+  if(currentTab!=='list')switchTab('list');
+  document.getElementById('print-head').textContent='🏦 国債・定期預金 一覧（'+fmtDate(todayJST())+' 現在）';
+  window.print();
+}
 function renderSummary(){
   const total=bonds.reduce((s,b)=>s+Number(b.faceValue||0),0);
   let html=`<div class="summary-total"><div class="num">${fmt(total)}</div><div class="lbl">保有合計（${bonds.length}件）</div></div>`;
   ['v10','f5','f3','td'].forEach(t=>{
     const list=bonds.filter(b=>b.type===t);
+    if(!list.length)return;
     const sum=list.reduce((s,b)=>s+Number(b.faceValue||0),0);
     html+=`<div class="summary-row"><span class="type-badge" style="background:${TYPES[t].color}">${TYPES[t].label}</span><span class="cnt">${list.length}件</span><span class="amt">${fmt(sum)}</span></div>`;
   });
