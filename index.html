@@ -805,6 +805,7 @@ function renderList(){
         <div>満期までの手取り利息 <b style="color:var(--accent);font-size:15px">${fmt(nt)}</b>（税引前 ${fmt(gt)}）</div>
         <div>${nextLine}</div>
         ${b.autoRenew?`<div>自動継続: あり${b.renewRate!=null?` ／ 継続後金利 ${b.renewRate}%（税引後 ${Number((b.renewRate*(1-0.20315)).toFixed(3))}%）`:''}</div>`:''}
+        ${b.memo?`<div style="white-space:pre-wrap">メモ: ${esc(b.memo)}</div>`:''}
       </div>
     </div>`;
     }

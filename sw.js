@@ -1,4 +1,4 @@
-const APP_VERSION = '20261204-005';
+const APP_VERSION = '20261204-006';
 const CACHE_NAME = 'nenkin-calc-' + APP_VERSION;
 
 const ASSETS = [
