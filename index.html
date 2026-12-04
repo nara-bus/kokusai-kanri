@@ -959,6 +959,7 @@ function openEditModal(id){
     document.getElementById('td-product').value=b.product||'';
     document.getElementById('td-auto').value=b.autoRenew?'1':'0';
     document.getElementById('td-renew-rate').value=b.renewRate!=null?b.renewRate:'';
+    updateTdPay();
   }
   document.getElementById('bond-delete-btn').style.display='block';
   document.getElementById('bond-modal').classList.add('open');
